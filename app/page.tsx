@@ -330,43 +330,56 @@ export default function Home() {
 
       </section>
 
-      {/* ========================================================= */}
-      {/* PROJECT STATUS */}
-      {/* ========================================================= */}
 
-      <section className="bg-[#EDE9DF] border-y border-black/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+<section className="bg-[#111111] text-white border-y-2 border-[#C9A646]">
+  <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
 
-            <div className="max-w-3xl">
-              <p className="text-[10px] tracking-[0.3em] text-[#9B7A20] font-bold mb-4">
-                ВАЖНОЕ РАЗЪЯСНЕНИЕ
-              </p>
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
 
-              <h2 className="font-serif text-2xl sm:text-3xl mb-4">
-                Ничегония — вымышленный проект
-              </h2>
+      <div className="max-w-3xl">
 
-              <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                Федеральная Республика Ничегония является исключительно
-                творческим, сатирическим и развлекательным интернет-проектом.
-                Она не является реальным государством. Все её институты,
-                законы, символы и документы существуют исключительно
-                в рамках вымышленной игровой вселенной.
-              </p>
-            </div>
-
-            <a
-              href="/project-status"
-              className="inline-flex items-center justify-center gap-5 border border-[#111111]/30 px-6 py-4 text-[10px] tracking-[0.18em] font-bold hover:bg-[#111111] hover:text-white transition whitespace-nowrap"
-            >
-              ОФИЦИАЛЬНОЕ ЗАЯВЛЕНИЕ
-              <span className="text-base">→</span>
-            </a>
-
-          </div>
+        <div className="flex items-center gap-3 mb-6">
+          <span className="w-8 h-px bg-[#D4AF37]" />
+          <p className="text-[10px] tracking-[0.3em] text-[#D4AF37] font-bold">
+            ВАЖНОЕ ОФИЦИАЛЬНОЕ РАЗЪЯСНЕНИЕ
+          </p>
         </div>
-      </section>
+
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight mb-6">
+          Ничегония — вымышленный интернет-проект
+        </h2>
+
+        <p className="text-sm sm:text-base text-white/65 leading-relaxed max-w-2xl">
+          Федеральная Республика Ничегония является творческим,
+          развлекательным и сатирическим проектом. Она не является
+          реальным государством. Все её институты, законы, символы
+          и документы существуют исключительно в рамках вымышленной
+          игровой вселенной.
+        </p>
+
+      </div>
+
+      <div className="shrink-0">
+        <a
+          href="/project-status"
+          className="inline-flex items-center justify-center gap-5 bg-[#C9A646] text-[#111111] px-7 py-5 text-[10px] tracking-[0.18em] font-bold hover:bg-[#D4AF37] transition"
+        >
+          ПРОЧИТАТЬ ЗАЯВЛЕНИЕ
+          <span className="text-lg">→</span>
+        </a>
+      </div>
+
+    </div>
+
+    <div className="mt-10 pt-5 border-t border-white/10">
+      <p className="text-[9px] tracking-[0.2em] text-white/30">
+        ИНФОРМАЦИЯ О ЮРИДИЧЕСКОМ И ТВОРЧЕСКОМ СТАТУСЕ ПРОЕКТА
+      </p>
+    </div>
+
+  </div>
+</section>
+
 
       {/* ========================================================= */}
       {/* ABOUT */}
