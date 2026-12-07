@@ -330,6 +330,43 @@ export default function Home() {
 
       </section>
 
+      {/* ========================================================= */}
+      {/* PROJECT STATUS */}
+      {/* ========================================================= */}
+
+      <section className="bg-[#EDE9DF] border-y border-black/10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+
+            <div className="max-w-3xl">
+              <p className="text-[10px] tracking-[0.3em] text-[#9B7A20] font-bold mb-4">
+                ВАЖНОЕ РАЗЪЯСНЕНИЕ
+              </p>
+
+              <h2 className="font-serif text-2xl sm:text-3xl mb-4">
+                Ничегония — вымышленный проект
+              </h2>
+
+              <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                Федеральная Республика Ничегония является исключительно
+                творческим, сатирическим и развлекательным интернет-проектом.
+                Она не является реальным государством. Все её институты,
+                законы, символы и документы существуют исключительно
+                в рамках вымышленной игровой вселенной.
+              </p>
+            </div>
+
+            <a
+              href="/project-status"
+              className="inline-flex items-center justify-center gap-5 border border-[#111111]/30 px-6 py-4 text-[10px] tracking-[0.18em] font-bold hover:bg-[#111111] hover:text-white transition whitespace-nowrap"
+            >
+              ОФИЦИАЛЬНОЕ ЗАЯВЛЕНИЕ
+              <span className="text-base">→</span>
+            </a>
+
+          </div>
+        </div>
+      </section>
 
       {/* ========================================================= */}
       {/* ABOUT */}
@@ -1477,6 +1514,10 @@ export default function Home() {
               >
                 КОНСТИТУЦИЯ
               </button>
+              
+              <a href="/project-status">
+  ЗАЯВЛЕНИЕ О СТАТУСЕ ПРОЕКТА
+</a>
 
               <a
                 href="/test"
