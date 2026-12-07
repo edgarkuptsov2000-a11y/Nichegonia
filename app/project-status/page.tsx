@@ -1,3 +1,4 @@
+export default function ProjectStatusPage() {
 
 <main className="statement">
   <h1>ЗАЯВЛЕНИЕ О СТАТУСЕ ПРОЕКТА</h1>
@@ -78,3 +79,4 @@
     <p>Администрация проекта «Федеральная Республика Ничегония»</p>
   </div>
 </main>
+}
