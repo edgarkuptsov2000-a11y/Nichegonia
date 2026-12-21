@@ -64,6 +64,13 @@ export default function Home() {
             </a>
 
             <a
+  href="/government"
+  className="hover:text-[#C9A646] transition"
+>
+  ПРАВИТЕЛЬСТВО
+</a>
+
+            <a
               href="#documents"
               className="hover:text-[#9B7A20] transition"
             >
@@ -264,6 +271,29 @@ export default function Home() {
                     "
                   >
                     УЗНАТЬ БОЛЬШЕ
+                  </a>
+
+                  <a
+                    href="/government"
+                    className="
+                      inline-flex
+                      items-center
+                      justify-center
+                      border
+                      border-[#C9A646]/60
+                      text-[#C9A646]
+                      px-7
+                      py-4
+                      text-xs
+                      tracking-[0.18em]
+                      font-semibold
+                      hover:bg-[#C9A646]
+                      hover:text-[#111111]
+                      transition
+                    "
+                  >
+                    ПРАВИТЕЛЬСТВО
+                    <span className="ml-4 text-base">→</span>
                   </a>
 
                 </div>
@@ -1508,6 +1538,13 @@ export default function Home() {
                 className="hover:text-[#C9A646] transition"
               >
                 НИЧЕГОШКИ
+              </a>
+
+              <a
+                href="/government"
+                className="hover:text-[#C9A646] transition"
+              >
+                ПРАВИТЕЛЬСТВО
               </a>
 
               <a

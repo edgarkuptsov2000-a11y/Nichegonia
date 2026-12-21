@@ -837,6 +837,8 @@ export function calculateScore(answers: ExamAnswer[]): number {
     return 0;
   }
 
+  // points хранит стоимость вопроса независимо от ответа.
+  // Поэтому неправильные ответы остаются в знаменателе и не завышают результат.
   const maxPoints = regularAnswers.reduce(
     (sum, answer) => sum + answer.points,
     0

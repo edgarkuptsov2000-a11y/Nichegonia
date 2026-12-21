@@ -15,11 +15,12 @@ import {
   shuffleArray,
 } from "@/lib/exam";
 
-type ExamStage = "form" | "exam" | "result" | "submitted";
+type ExamStage = "form" | "exam" | "youtube-gate" | "result" | "submitted";
 
 const TOTAL_QUESTIONS = 15;
 const QUESTION_TIME_LIMIT = 90;
 const MAX_SECRETS = 3;
+const YOUTUBE_URL = "https://www.youtube.com/@welqwshow";
 
 function formatTime(seconds: number) {
   const mins = Math.floor(seconds / 60);
@@ -354,7 +355,7 @@ if (!sex) {
   // FINISH EXAM
   // -----------------------------
 
-  function finishExam(finalAnswers: ExamAnswer[]) {
+  function completeExam(finalAnswers: ExamAnswer[]) {
     const actualTotalSeconds = examStartedAt.current
       ? Math.floor(
           (Date.now() - examStartedAt.current) / 1000
@@ -398,6 +399,11 @@ if (!sex) {
     }
 
     setStage("result");
+  }
+
+  function beginYoutubeGate(finalAnswers: ExamAnswer[]) {
+    setAnswerHistory(finalAnswers);
+    setStage("youtube-gate");
   }
 
   // -----------------------------
@@ -457,7 +463,7 @@ if (!sex) {
     setAnswerHistory(nextAnswers);
 
     if (nextQuestionIndex >= questions.length) {
-      finishExam(nextAnswers);
+      beginYoutubeGate(nextAnswers);
       return;
     }
 
@@ -500,9 +506,7 @@ if (!sex) {
       correctAnswer: activeQuestion.correctAnswer,
 
       isCorrect,
-      points: isCorrect
-        ? activeQuestion.points
-        : 0,
+      points: activeQuestion.points,
 
       changed,
       timeSpent: currentTime,
@@ -532,7 +536,7 @@ if (!sex) {
       questionStartedAt.current = Date.now();
 
       if (currentQuestion >= questions.length) {
-        finishExam(nextAnswers);
+        beginYoutubeGate(nextAnswers);
       }
 
       return;
@@ -585,6 +589,7 @@ if (!sex) {
       formData.append("score", String(score));
       formData.append("title", title);
       formData.append("verdict", verdict);
+      formData.append("youtubeConfirmed", "true");
 
       formData.append(
         "correctAnswers",
@@ -1031,6 +1036,52 @@ if (!sex) {
               Секретов найдено: {secretsFound}
             </span>
           </div>
+        </div>
+      </main>
+    );
+  }
+
+  // -----------------------------
+  // FINAL YOUTUBE QUESTION
+  // -----------------------------
+
+  if (stage === "youtube-gate") {
+    return (
+      <main className="min-h-screen bg-[#111111] text-[#F7F6F3]">
+        <div className="mx-auto flex min-h-screen max-w-3xl items-center px-6 py-12">
+          <section className="w-full border border-[#C9A646]/40 bg-white/[0.03] p-8 sm:p-12">
+            <div className="text-xs font-bold tracking-[0.3em] text-[#C9A646]">
+              ПОСЛЕДНИЙ ВОПРОС • ОБЯЗАТЕЛЬНЫЙ
+            </div>
+            <h1 className="mt-6 text-3xl font-black leading-tight sm:text-5xl">
+              Ты подписан на канал welqw?
+            </h1>
+            <p className="mt-5 text-sm leading-7 text-white/55">
+              Это последний этап экзамена. Если ещё не подписан, можешь открыть
+              канал, подписаться и вернуться. Если уже подписан — просто подтверди это.
+            </p>
+
+            <a
+              href={YOUTUBE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 block border border-[#C9A646]/50 px-6 py-5 text-center text-sm font-black uppercase tracking-[0.15em] text-[#C9A646] transition hover:bg-[#C9A646]/10"
+            >
+              Нет — перейти на канал welqw
+            </a>
+
+            <button
+              type="button"
+              onClick={() => completeExam(answerHistory)}
+              className="mt-8 w-full bg-[#C9A646] px-6 py-5 text-sm font-black uppercase tracking-[0.15em] text-[#111111] transition hover:bg-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              Да, я подписан
+            </button>
+
+            <p className="mt-6 text-center text-[11px] leading-5 text-white/25">
+              Подписка не проверяется технически: это игровое подтверждение на честность.
+            </p>
+          </section>
         </div>
       </main>
     );

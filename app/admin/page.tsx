@@ -40,9 +40,23 @@ type MainTab =
   | "messages"
   | "events"
   | "verify"
-  | "logs";
+  | "logs"
+  | "decrees";
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
+
+type Decree = {
+  id: string;
+  decree_number: string;
+  title: string;
+  category: string | null;
+  intro: string | null;
+  content: string;
+  status: "draft" | "published";
+  created_at?: string | null;
+  updated_at?: string | null;
+  published_at?: string | null;
+};
 
 const navigation: {
   id: MainTab;
@@ -58,6 +72,7 @@ const navigation: {
   { id: "events", label: "Мероприятия", description: "Государственные события", icon: "◇" },
   { id: "verify", label: "Проверка паспортов", description: "Проверка документов", icon: "⌕" },
   { id: "logs", label: "Журнал действий", description: "История управления", icon: "≡" },
+  { id: "decrees", label: "Указы", description: "Публикация документов", icon: "§" },
 ];
 
 function safeText(value?: any, fallback = "Не указано") {
@@ -141,6 +156,17 @@ export default function AdminPage() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [logs, setLogs] = useState<AdminLog[]>([]);
   const [citizens, setCitizens] = useState<any[]>([]);
+  const [decrees, setDecrees] = useState<Decree[]>([]);
+  const [decreeSaving, setDecreeSaving] = useState(false);
+  const [editingDecreeId, setEditingDecreeId] = useState<string | null>(null);
+  const [decreeForm, setDecreeForm] = useState({
+    decree_number: "",
+    title: "",
+    category: "Государственное устройство",
+    intro: "",
+    content: "",
+    status: "draft" as "draft" | "published",
+  });
 
   const [mainTab, setMainTab] = useState<MainTab>("overview");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("pending");
@@ -725,6 +751,13 @@ export default function AdminPage() {
                         Проверить паспорт
                         <span className="text-[#A58A4C]">→</span>
                       </button>
+                      <button
+                        onClick={() => changeTab("decrees")}
+                        className="flex w-full items-center justify-between rounded-xl border border-[#E8E4DC] p-4 text-left text-sm font-semibold transition hover:bg-[#F8F7F3]"
+                      >
+                        Управлять указами
+                        <span className="text-[#A58A4C]">→</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1218,6 +1251,114 @@ export default function AdminPage() {
                     </div>
                   </div>
                 )}
+              </section>
+            )}
+
+            {mainTab === "decrees" && (
+              <section className="space-y-5">
+                <div className={`${cardClass} p-5 md:p-6`}>
+                  <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div>
+                      <h2 className="font-bold">{editingDecreeId ? "Редактирование указа" : "Создание указа"}</h2>
+                      <p className="mt-1 text-xs text-[#929087]">
+                        Черновики видны только в админ-панели. Публикация делает документ доступным в публичном архиве.
+                      </p>
+                    </div>
+                    {editingDecreeId && (
+                      <button type="button" onClick={resetDecreeForm} className={buttonSecondary}>
+                        Отменить редактирование
+                      </button>
+                    )}
+                  </div>
+                  <form onSubmit={saveDecree} className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <label className="block text-xs font-semibold text-[#777970]">
+                        Номер указа *
+                        <input required value={decreeForm.decree_number} onChange={(e) => setDecreeForm((v) => ({ ...v, decree_number: e.target.value }))} placeholder="Например, 005" className={`${inputClass} mt-2`} />
+                      </label>
+                      <label className="block text-xs font-semibold text-[#777970]">
+                        Категория
+                        <input value={decreeForm.category} onChange={(e) => setDecreeForm((v) => ({ ...v, category: e.target.value }))} placeholder="Государственное устройство" className={`${inputClass} mt-2`} />
+                      </label>
+                    </div>
+                    <label className="block text-xs font-semibold text-[#777970]">
+                      Название указа *
+                      <input required value={decreeForm.title} onChange={(e) => setDecreeForm((v) => ({ ...v, title: e.target.value }))} placeholder="О порядке..." className={`${inputClass} mt-2`} />
+                    </label>
+                    <label className="block text-xs font-semibold text-[#777970]">
+                      Краткое описание
+                      <textarea rows={2} value={decreeForm.intro} onChange={(e) => setDecreeForm((v) => ({ ...v, intro: e.target.value }))} placeholder="Краткое содержание документа" className={`${inputClass} mt-2`} />
+                    </label>
+                    <label className="block text-xs font-semibold text-[#777970]">
+                      Полный текст *
+                      <textarea required rows={12} value={decreeForm.content} onChange={(e) => setDecreeForm((v) => ({ ...v, content: e.target.value }))} placeholder={"Преамбула или текст указа...\\n\\nСтатья 1. ..."} className={`${inputClass} mt-2 font-mono leading-6`} />
+                    </label>
+                    <label className="block max-w-sm text-xs font-semibold text-[#777970]">
+                      Статус после сохранения
+                      <select value={decreeForm.status} onChange={(e) => setDecreeForm((v) => ({ ...v, status: e.target.value as "draft" | "published" }))} className={`${inputClass} mt-2`}>
+                        <option value="draft">Черновик — не опубликован</option>
+                        <option value="published">Опубликован</option>
+                      </select>
+                    </label>
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <button disabled={decreeSaving} type="submit" className={`${buttonPrimary} disabled:opacity-50`}>
+                        {decreeSaving ? "Сохранение..." : editingDecreeId ? "Сохранить изменения" : "Создать указ"}
+                      </button>
+                      <button type="button" onClick={resetDecreeForm} className={buttonSecondary}>Очистить форму</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div className={`${cardClass} p-5 md:p-6`}>
+                  <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div>
+                      <h2 className="font-bold">Архив указов</h2>
+                      <p className="mt-1 text-xs text-[#929087]">Всего документов: {decrees.length}</p>
+                    </div>
+                    <button onClick={fetchDecrees} className={buttonSecondary}>↻ Обновить список</button>
+                  </div>
+                  {decrees.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#E5E0D6] px-5 py-10 text-center text-sm text-[#929087]">
+                      Указов пока нет. Создай первый документ с помощью формы выше.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {decrees.map((decree) => (
+                        <article key={decree.id} className="rounded-xl border border-[#EEEAE1] p-4 md:p-5">
+                          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A8046]">Указ № {decree.decree_number}</span>
+                                <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${decree.status === "published" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>
+                                  {decree.status === "published" ? "Опубликован" : "Черновик"}
+                                </span>
+                              </div>
+                              <h3 className="mt-2 break-words font-bold">{decree.title}</h3>
+                              {decree.category && <p className="mt-1 text-xs text-[#9A8046]">{decree.category}</p>}
+                              {decree.intro && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#777970]">{decree.intro}</p>}
+                              <p className="mt-2 text-[10px] text-[#A09E96]">Обновлён: {safeDate(decree.updated_at || decree.created_at)}</p>
+                            </div>
+                            <div className="flex shrink-0 flex-wrap gap-2">
+                              <button onClick={() => editDecree(decree)} className={buttonSecondary}>Изменить</button>
+                              {decree.status === "published" ? (
+                                <button onClick={() => changeDecreeStatus(decree, "draft")} className={buttonSecondary}>Снять с публикации</button>
+                              ) : (
+                                <button onClick={() => changeDecreeStatus(decree, "published")} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800">Опубликовать</button>
+                              )}
+                              <button onClick={() => deleteDecree(decree)} className="rounded-xl border border-red-200 px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50">Удалить</button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-2xl border border-[#E6DDC6] bg-[#F2EEDF] p-5">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#94783A]">Важно</p>
+                  <p className="mt-2 text-sm leading-6 text-[#6F6347]">
+                    Публикуй только утверждённые в рамках художественного проекта документы. Указы Ничегонии являются частью вымышленного мира и не имеют юридической силы.
+                  </p>
+                </div>
               </section>
             )}
 
