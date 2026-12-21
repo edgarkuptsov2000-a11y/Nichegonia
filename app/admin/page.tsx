@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { FIRST_UNION_TITLE, isFirstUnionNumber } from "@/lib/first-union";
 
@@ -227,6 +227,8 @@ export default function AdminPage() {
       return;
     }
 
+
+
     const applicationIds = Array.from(
       new Set(
         (citizenRows || [])
@@ -298,11 +300,134 @@ export default function AdminPage() {
     setCitizens(normalized);
   }
 
+  async function fetchDecrees() {
+    const response = await fetch("/api/admin/decrees");
+  
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      alert(result?.error || "Не удалось загрузить указы.");
+      return;
+    }
+  
+    const result = await response.json();
+    setDecrees(result.decrees || []);
+  }
+  
+  function resetDecreeForm() {
+    setEditingDecreeId(null);
+    setDecreeForm({
+      decree_number: "",
+      title: "",
+      category: "Государственное устройство",
+      intro: "",
+      content: "",
+      status: "draft",
+    });
+  }
+  
+  async function saveDecree(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+  
+    if (decreeSaving) return;
+  
+    setDecreeSaving(true);
+  
+    try {
+      const response = await fetch("/api/admin/decrees", {
+        method: editingDecreeId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...(editingDecreeId ? { id: editingDecreeId } : {}),
+          ...decreeForm,
+        }),
+      });
+  
+      const result = await response.json().catch(() => null);
+  
+      if (!response.ok) {
+        alert(result?.error || "Не удалось сохранить указ.");
+        return;
+      }
+  
+      alert(editingDecreeId ? "Указ обновлён." : "Указ создан.");
+      resetDecreeForm();
+      await fetchDecrees();
+    } catch (error) {
+      console.error("SAVE DECREE ERROR:", error);
+      alert("Ошибка соединения при сохранении указа.");
+    } finally {
+      setDecreeSaving(false);
+    }
+  }
+  
+  function editDecree(decree: Decree) {
+    setEditingDecreeId(decree.id);
+    setDecreeForm({
+      decree_number: decree.decree_number || "",
+      title: decree.title || "",
+      category: decree.category || "",
+      intro: decree.intro || "",
+      content: decree.content || "",
+      status: decree.status,
+    });
+  
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  
+  async function changeDecreeStatus(
+    decree: Decree,
+    status: "draft" | "published"
+  ) {
+    const response = await fetch("/api/admin/decrees", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: decree.id, status }),
+    });
+  
+    const result = await response.json().catch(() => null);
+  
+    if (!response.ok) {
+      alert(result?.error || "Не удалось изменить статус указа.");
+      return;
+    }
+  
+    await fetchDecrees();
+  }
+  
+  async function deleteDecree(decree: Decree) {
+    const confirmed = window.confirm(
+      `Удалить указ № ${decree.decree_number} «${decree.title}»? Это действие нельзя отменить.`
+    );
+  
+    if (!confirmed) return;
+  
+    const response = await fetch("/api/admin/decrees", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: decree.id }),
+    });
+  
+    const result = await response.json().catch(() => null);
+  
+    if (!response.ok) {
+      alert(result?.error || "Не удалось удалить указ.");
+      return;
+    }
+  
+    if (editingDecreeId === decree.id) {
+      resetDecreeForm();
+    }
+  
+    await fetchDecrees();
+  }
+
+
   useEffect(() => {
     setOrigin(window.location.origin);
     fetchData();
     fetchLogs();
     fetchCitizens();
+    fetchDecrees();
   }, []);
 
   async function updateStatus(id: number, status: string) {
