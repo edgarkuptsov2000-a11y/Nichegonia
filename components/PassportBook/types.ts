@@ -7,6 +7,10 @@ export interface PassportData {
 
   passportNumber: string;
 
+  // Дополнительный номер для поиска
+  // государственных назначений
+  applicationNumber?: string;
+
   issueDate: string;
 
   photoUrl: string;

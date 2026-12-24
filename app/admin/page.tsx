@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { FIRST_UNION_TITLE, isFirstUnionNumber } from "@/lib/first-union";
+import GovernmentPanel from "@/components/admin/GovernmentPanel";
 
 type Application = {
   id: number;
@@ -41,7 +42,8 @@ type MainTab =
   | "events"
   | "verify"
   | "logs"
-  | "decrees";
+  | "decrees"
+  | "government";
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
@@ -72,7 +74,13 @@ const navigation: {
   { id: "events", label: "Мероприятия", description: "Государственные события", icon: "◇" },
   { id: "verify", label: "Проверка паспортов", description: "Проверка документов", icon: "⌕" },
   { id: "logs", label: "Журнал действий", description: "История управления", icon: "≡" },
-  { id: "decrees", label: "Указы", description: "Публикация документов", icon: "§" },
+  { id: "decrees", label: "Указы",  description: "Публикация документов", icon: "§" },
+    {
+    id: "government",
+    label: "Государственные должности",
+    description: "Правительство и назначения",
+    icon: "♜",
+  },
 ];
 
 function safeText(value?: any, fallback = "Не указано") {
@@ -1380,6 +1388,7 @@ export default function AdminPage() {
             )}
 
             {mainTab === "decrees" && (
+
               <section className="space-y-5">
                 <div className={`${cardClass} p-5 md:p-6`}>
                   <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -1389,11 +1398,14 @@ export default function AdminPage() {
                         Черновики видны только в админ-панели. Публикация делает документ доступным в публичном архиве.
                       </p>
                     </div>
+                    
                     {editingDecreeId && (
                       <button type="button" onClick={resetDecreeForm} className={buttonSecondary}>
                         Отменить редактирование
                       </button>
+                      
                     )}
+                    
                   </div>
                   <form onSubmit={saveDecree} className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1433,6 +1445,7 @@ export default function AdminPage() {
                     </div>
                   </form>
                 </div>
+              
 
                 <div className={`${cardClass} p-5 md:p-6`}>
                   <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -1486,6 +1499,8 @@ export default function AdminPage() {
                 </div>
               </section>
             )}
+
+            {mainTab === "government" && <GovernmentPanel />}
 
             {mainTab === "logs" && (
               <section className={`${cardClass} p-5 md:p-6`}>

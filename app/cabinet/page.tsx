@@ -168,7 +168,9 @@ export default function CabinetPage() {
 
     passportNumber,
 
-    issueDate,
+applicationNumber: application.application_number,
+
+issueDate,
 
     photoUrl: application.photo_url || "",
 

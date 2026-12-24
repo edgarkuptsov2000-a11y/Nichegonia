@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+
+import { handleGovernmentCommand } from "@/lib/telegram-government";
+
 import {
   answerTelegramCallback,
   editTelegramMessage,
@@ -144,9 +147,28 @@ export async function POST(request: NextRequest) {
 
   const update = await request.json();
 
-  console.log("TELEGRAM WEBHOOK UPDATE:", JSON.stringify(update));
+// Обработка текстовых команд государственного управления
+const incomingMessage = update.message;
 
-  const callbackQuery = update.callback_query;
+if (incomingMessage?.text) {
+  const fromId = incomingMessage.from?.id;
+
+  if (!isAllowedTelegramUser(fromId)) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const handled = await handleGovernmentCommand(
+    incomingMessage.text
+  );
+
+  if (handled) {
+    return NextResponse.json({ ok: true });
+  }
+}
+
+console.log("TELEGRAM WEBHOOK UPDATE:", JSON.stringify(update));
+
+const callbackQuery = update.callback_query;
 
   if (!callbackQuery) {
     return NextResponse.json({ ok: true });
